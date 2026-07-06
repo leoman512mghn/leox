@@ -1,0 +1,14 @@
+{
+  "name": "Mohamed",
+  "headline": "Full Stack Developer",
+  "bio": "Software engineer passionate about building beautiful, performant web applications with modern JavaScript and cloud-native technologies.",
+  "avatar": "",
+  "location": "Cairo, Egypt",
+  "website": "https://mohamed.dev",
+  "github": "mohamed",
+  "twitter": "mohamed",
+  "linkedin": "mohamed",
+  "skills": ["JavaScript", "React", "Next.js", "Node.js", "TypeScript", "Tailwind CSS"],
+  "verified": true,
+  "updatedAt": "2026-01-01T00:00:00.000Z"
+}

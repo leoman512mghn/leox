@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard</title>
+<style>
+*,:after,:before{margin:0;padding:0;box-sizing:border-box}
+body{background:#07070e;color:#f1f1f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:6rem 1rem 2rem;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.bg span{position:absolute;border-radius:50%;filter:blur(100px);opacity:.12}
+.bg .o1{width:400px;height:400px;background:#6366f1;top:-150px;right:-100px}
+.bg .o2{width:350px;height:350px;background:#a855f7;bottom:-120px;left:-80px}
+.nav{position:fixed;top:1.5rem;left:50%;transform:translateX(-50%);z-index:100;background:rgba(255,255,255,.04);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.06);border-radius:1rem;padding:.5rem 1.25rem;display:flex;align-items:center;gap:1.5rem;font-size:.85rem;box-shadow:0 4px 30px rgba(0,0,0,.3)}
+.nav-brand{font-weight:800;background:linear-gradient(135deg,#818cf8,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-decoration:none;font-size:1rem;letter-spacing:-.02em}
+.nav-links{display:flex;align-items:center;gap:1rem}
+.nav-links a{color:#71718a;text-decoration:none;transition:all .2s;padding:.35rem .75rem;border-radius:.6rem}
+.nav-links a:hover{color:#f1f1f7;background:rgba(255,255,255,.05)}
+.nav-links .logout{color:#ef4444}
+.nav-links .logout:hover{color:#f87171;background:rgba(239,68,68,.08)}
+.card{max-width:480px;width:100%;background:rgba(255,255,255,.025);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.06);border-radius:2.5rem;padding:2.5rem;margin:0 auto;position:relative;box-shadow:0 8px 40px rgba(0,0,0,.25);animation:fadeIn .6s ease-out}
+.card-wide{max-width:640px}
+.card::before{content:'';position:absolute;inset:-1px;border-radius:inherit;background:linear-gradient(135deg,rgba(99,102,241,.12),transparent 50%,rgba(168,85,247,.08));z-index:-1;pointer-events:none}
+.title{font-size:1.65rem;font-weight:800;background:linear-gradient(135deg,#a5b4fc,#e0c3fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;margin-bottom:.3rem;letter-spacing:-.02em}
+.subtitle{color:#58587a;text-align:center;font-size:.85rem;margin-bottom:2rem}
+.tabs{display:flex;gap:.35rem;margin-bottom:2rem;background:rgba(255,255,255,.03);border-radius:.85rem;padding:.3rem;border:1px solid rgba(255,255,255,.04)}
+.tab{flex:1;text-align:center;padding:.55rem;border-radius:.6rem;cursor:pointer;font-size:.85rem;font-weight:500;color:#58587a;border:none;background:none;transition:all .25s}
+.tab.active{background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff;box-shadow:0 4px 15px rgba(99,102,241,.25)}
+.form{display:flex;flex-direction:column;gap:1.1rem}
+.field{display:flex;flex-direction:column;gap:.3rem}
+.field label{font-size:.78rem;color:#58587a;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.field input,.field textarea{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);border-radius:.75rem;padding:.7rem 1rem;color:#f1f1f7;font-size:.9rem;outline:none;transition:all .25s;font-family:inherit}
+.field input:focus,.field textarea:focus{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.1)}
+.field textarea{min-height:80px;resize:vertical}
+.btn{background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff;padding:.75rem;border-radius:.75rem;border:none;cursor:pointer;font-size:.9rem;font-weight:600;transition:all .25s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 25px rgba(99,102,241,.3)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-outline{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);color:#a0a0b8;padding:.75rem;border-radius:.75rem;cursor:pointer;font-size:.9rem;font-weight:500;transition:all .25s;text-align:center;text-decoration:none;display:inline-block}
+.btn-outline:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.15);color:#f1f1f7}
+.msg{padding:.7rem 1rem;border-radius:.75rem;font-size:.82rem;text-align:center;display:flex;align-items:center;justify-content:center;gap:.5rem}
+.msg-error{background:rgba(239,68,68,.08);color:#f87171;border:1px solid rgba(239,68,68,.12)}
+.msg-success{background:rgba(16,185,129,.08);color:#34d399;border:1px solid rgba(16,185,129,.12)}
+.skill-row{display:flex;gap:.5rem}
+.skill-row input{flex:1}
+.skill-tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.35rem}
+.skill-tag{background:linear-gradient(135deg,rgba(99,102,241,.1),rgba(168,85,247,.06));color:#a5b4fc;padding:.25rem .75rem;border-radius:999px;font-size:.8rem;display:flex;align-items:center;gap:.35rem;border:1px solid rgba(99,102,241,.12)}
+.skill-tag button{background:none;border:none;color:#58587a;cursor:pointer;font-size:1rem;padding:0;line-height:1;transition:color .2s}
+.skill-tag button:hover{color:#f87171}
+.hidden{display:none!important}
+.btn-row{display:flex;gap:.75rem;margin-top:.25rem}
+.btn-row .btn,.btn-row .btn-outline{flex:1;text-align:center}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.upload-area{display:flex;align-items:center;gap:1rem;padding:.75rem;background:rgba(255,255,255,.025);border:1px dashed rgba(255,255,255,.1);border-radius:.75rem;cursor:pointer;transition:all .2s}
+.upload-area:hover{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.15)}
+.upload-preview{width:56px;height:56px;border-radius:50%;object-fit:cover;background:rgba(255,255,255,.05);flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#58587a;font-size:1.2rem;font-weight:600}
+.upload-preview img{width:100%;height:100%;object-fit:cover}
+.upload-info{flex:1;font-size:.8rem;color:#58587a}
+.upload-info strong{display:block;color:#a0a0b8;font-weight:500;margin-bottom:.15rem}
+.upload-btn{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:#a0a0b8;padding:.4rem .9rem;border-radius:.6rem;cursor:pointer;font-size:.8rem;transition:all .2s}
+.upload-btn:hover{background:rgba(255,255,255,.08)}
+input[type="file"]{display:none}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:.6rem .75rem;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);border-radius:.75rem}
+.toggle-row .toggle-label{font-size:.85rem;color:#a0a0b8;display:flex;align-items:center;gap:.5rem}
+.toggle-row .toggle-label svg{width:16px;height:16px;fill:#3b82f6}
+.toggle{position:relative;width:44px;height:24px;background:rgba(255,255,255,.08);border-radius:999px;cursor:pointer;transition:all .25s;border:none;flex-shrink:0}
+.toggle.active{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:all .25s}
+.toggle.active::after{left:23px}
+@media(max-width:500px){.form-grid{grid-template-columns:1fr}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<div class="bg"><span class="o1"></span><span class="o2"></span></div>
+
+<nav class="nav">
+  <a href="/" class="nav-brand">✦ Profile</a>
+  <div class="nav-links">
+    <a href="/">View Profile</a>
+    <a href="#" id="logoutBtn" class="logout hidden" onclick="logout()">Sign Out</a>
+  </div>
+</nav>
+
+<div id="authSection" class="card">
+  <div class="title">Welcome</div>
+  <div class="subtitle">Sign in to manage your profile</div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('login')" id="tabLogin">Sign In</button>
+    <button class="tab" onclick="switchTab('register')" id="tabRegister">Register</button>
+  </div>
+  <div id="msg" class="hidden"></div>
+  <form class="form" id="authForm" onsubmit="handleAuth(event)">
+    <div class="field hidden" id="nameField">
+      <label>Name</label>
+      <input type="text" id="authName" placeholder="Your full name" required>
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="authEmail" placeholder="you@example.com" required>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="authPassword" placeholder="At least 6 characters" minlength="6" required>
+    </div>
+    <button type="submit" class="btn" id="authBtn">Sign In</button>
+  </form>
+</div>
+
+<div id="dashSection" class="card card-wide hidden">
+  <div class="title">Edit Profile</div>
+  <div class="subtitle">Customize your personal information</div>
+  <div id="dashMsg" class="hidden"></div>
+  <form class="form" id="profileForm" onsubmit="saveProfile(event)">
+    <div class="field">
+      <label>Profile Photo</label>
+      <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+        <div class="upload-preview" id="previewWrap">
+          <span id="previewText">+</span>
+          <img id="previewImg" class="hidden" alt="">
+        </div>
+        <div class="upload-info">
+          <strong id="uploadLabel">Upload photo</strong>
+          <span>PNG, JPG up to 2MB</span>
+        </div>
+        <button type="button" class="upload-btn" onclick="event.stopPropagation();document.getElementById('fileInput').click()">Browse</button>
+      </div>
+      <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" onchange="handleImage(event)">
+      <div style="margin-top:.35rem">
+        <span style="font-size:.75rem;color:#48486a;cursor:pointer" onclick="document.getElementById('fAvatarUrl').parentElement.classList.toggle('hidden')">+ Add image URL instead</span>
+        <div class="hidden" style="margin-top:.4rem">
+          <input type="text" id="fAvatarUrl" placeholder="https://example.com/avatar.jpg">
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Name</label>
+      <input type="text" id="fName" required>
+    </div>
+    <div class="field">
+      <label>Headline</label>
+      <input type="text" id="fHeadline" placeholder="e.g. Full Stack Developer">
+    </div>
+    <div class="field">
+      <label>Bio</label>
+      <textarea id="fBio" placeholder="Tell your story..."></textarea>
+    </div>
+
+    <div class="field">
+      <label>Verification</label>
+      <div class="toggle-row">
+        <span class="toggle-label">
+          <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          Verified badge
+        </span>
+        <button type="button" class="toggle" id="verifiedToggle" onclick="toggleVerified()"></button>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label>Location</label>
+        <input type="text" id="fLocation" placeholder="e.g. Cairo, Egypt">
+      </div>
+      <div class="field">
+        <label>Website</label>
+        <input type="text" id="fWebsite" placeholder="https://yoursite.com">
+      </div>
+      <div class="field">
+        <label>GitHub</label>
+        <input type="text" id="fGithub" placeholder="username">
+      </div>
+      <div class="field">
+        <label>Twitter / X</label>
+        <input type="text" id="fTwitter" placeholder="username">
+      </div>
+      <div class="field">
+        <label>LinkedIn</label>
+        <input type="text" id="fLinkedin" placeholder="username">
+      </div>
+      <div class="field">
+        <label>Additional Link</label>
+        <div style="display:flex;gap:.35rem">
+          <select id="fLinkType" style="flex:0;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);border-radius:.75rem;padding:.7rem;color:#f1f1f7;font-size:.85rem;outline:none">
+            <option value="website">Web</option>
+            <option value="github">Git</option>
+            <option value="twitter">X</option>
+            <option value="linkedin">In</option>
+          </select>
+          <input type="text" id="fExtraLink" placeholder="URL or @username" style="flex:1">
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Skills</label>
+      <div class="skill-row">
+        <input type="text" id="skillInput" placeholder="Add a skill..." onkeydown="if(event.key==='Enter'){event.preventDefault();addSkill()}">
+        <button type="button" class="btn-outline" style="padding:.7rem 1.2rem;flex:0" onclick="addSkill()">Add</button>
+      </div>
+      <div class="skill-tags" id="skillTags"></div>
+    </div>
+
+    <div class="btn-row">
+      <button type="submit" class="btn" id="saveBtn">Save Changes</button>
+      <a href="/" class="btn-outline">View Profile</a>
+    </div>
+  </form>
+</div>
+
+<script>
+let currentTab='login';
+let _verified=false;
+let _avatarData='';
+
+function switchTab(t){
+  currentTab=t;
+  document.getElementById('tabLogin').className='tab'+(t==='login'?' active':'');
+  document.getElementById('tabRegister').className='tab'+(t==='register'?' active':'');
+  document.getElementById('nameField').classList.toggle('hidden',t!=='register');
+  document.getElementById('authBtn').textContent=t==='login'?'Sign In':'Create Account';
+  document.getElementById('msg').classList.add('hidden');
+}
+
+function showMsg(m,t){const e=document.getElementById('msg');e.textContent=m;e.className='msg msg-'+t;e.classList.remove('hidden')}
+function showDashMsg(m,t){const e=document.getElementById('dashMsg');e.textContent=m;e.className='msg msg-'+t;e.classList.remove('hidden');setTimeout(()=>e.classList.add('hidden'),3500)}
+
+async function handleAuth(e){
+  e.preventDefault();
+  const btn=document.getElementById('authBtn');btn.disabled=true;btn.textContent='Loading...';
+  const body={action:currentTab,email:document.getElementById('authEmail').value,password:document.getElementById('authPassword').value};
+  if(currentTab==='register')body.name=document.getElementById('authName').value;
+  try{
+    const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json();
+    if(!r.ok)showMsg(d.error||'Something went wrong','error');
+    else{localStorage.setItem('token',d.token);localStorage.setItem('user',JSON.stringify(d.user));showDashSection()}
+  }catch{showMsg('Connection error','error')}
+  finally{btn.disabled=false;btn.textContent=currentTab==='login'?'Sign In':'Create Account'}
+}
+
+async function showDashSection(){
+  document.getElementById('authSection').classList.add('hidden');
+  document.getElementById('dashSection').classList.remove('hidden');
+  document.getElementById('logoutBtn').style.display='';
+  try{
+    const r=await fetch('/api/profile');
+    const p=await r.json();
+    document.getElementById('fName').value=p.name||'';
+    document.getElementById('fHeadline').value=p.headline||'';
+    document.getElementById('fBio').value=p.bio||'';
+    document.getElementById('fLocation').value=p.location||'';
+    document.getElementById('fWebsite').value=p.website||'';
+    document.getElementById('fGithub').value=p.github||'';
+    document.getElementById('fTwitter').value=p.twitter||'';
+    document.getElementById('fLinkedin').value=p.linkedin||'';
+    _avatarData=p.avatar||'';
+    _verified=p.verified||false;
+    updateVerifiedUI();
+    updatePreview();
+    window._skills=p.skills||[];
+    renderSkills();
+  }catch{window._skills=[];_verified=false;renderSkills()}
+}
+
+function updateVerifiedUI(){
+  const t=document.getElementById('verifiedToggle');
+  if(_verified)t.classList.add('active');else t.classList.remove('active');
+}
+
+function toggleVerified(){_verified=!_verified;updateVerifiedUI()}
+
+function handleImage(e){
+  const file=e.target.files[0];
+  if(!file)return;
+  if(file.size>2*1024*1024){showDashMsg('Image must be under 2MB','error');return}
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    const img=new Image();
+    img.onload=function(){
+      const canvas=document.createElement('canvas');
+      let w=img.width,h=img.height;
+      const max=500;
+      if(w>max||h>max){if(w>h){h=(h/w)*max;w=max}else{w=(w/h)*max;h=max}}
+      canvas.width=w;canvas.height=h;
+      const ctx=canvas.getContext('2d');
+      ctx.drawImage(img,0,0,w,h);
+      _avatarData=canvas.toDataURL('image/webp',0.7);
+      updatePreview();
+      document.getElementById('uploadLabel').textContent=file.name;
+    };
+    img.src=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function updatePreview(){
+  const pt=document.getElementById('previewText');
+  const pi=document.getElementById('previewImg');
+  if(_avatarData&&_avatarData.startsWith('data:')){
+    pt.classList.add('hidden');
+    pi.classList.remove('hidden');
+    pi.src=_avatarData;
+  }else{
+    pi.classList.add('hidden');
+    pt.classList.remove('hidden');
+  }
+}
+
+function renderSkills(){
+  const c=document.getElementById('skillTags');c.innerHTML='';
+  (window._skills||[]).forEach(s=>{
+    const t=document.createElement('span');t.className='skill-tag';
+    t.innerHTML=s+' <button onclick="removeSkill(\''+s.replace(/'/g,"\\'")+'\')">&times;</button>';
+    c.appendChild(t)
+  })
+}
+
+function addSkill(){const i=document.getElementById('skillInput'),s=i.value.trim();if(s&&!window._skills.includes(s)){window._skills.push(s);renderSkills();i.value=''}}
+function removeSkill(s){window._skills=window._skills.filter(x=>x!==s);renderSkills()}
+
+async function saveProfile(e){
+  e.preventDefault();
+  const btn=document.getElementById('saveBtn');btn.disabled=true;btn.textContent='Saving...';
+  const token=localStorage.getItem('token');
+
+  let avatar=_avatarData;
+  const urlInput=document.getElementById('fAvatarUrl');
+  if(urlInput.value.trim())avatar=urlInput.value.trim();
+
+  const typeSel=document.getElementById('fLinkType');
+  const extraLink=document.getElementById('fExtraLink').value.trim();
+  const social={website:document.getElementById('fWebsite').value.trim(),github:document.getElementById('fGithub').value.trim(),twitter:document.getElementById('fTwitter').value.trim(),linkedin:document.getElementById('fLinkedin').value.trim()};
+  if(extraLink){
+    const t=typeSel.value;
+    if(t==='website'&&extraLink.startsWith('http'))social.website=social.website||extraLink;
+    else if(t==='github')social.github=social.github||extraLink;
+    else if(t==='twitter')social.twitter=social.twitter||extraLink;
+    else if(t==='linkedin')social.linkedin=social.linkedin||extraLink;
+  }
+
+  const body={
+    name:document.getElementById('fName').value,
+    headline:document.getElementById('fHeadline').value,
+    bio:document.getElementById('fBio').value,
+    avatar,
+    location:document.getElementById('fLocation').value,
+    website:social.website,
+    github:social.github,
+    twitter:social.twitter,
+    linkedin:social.linkedin,
+    skills:window._skills,
+    verified:_verified,
+  };
+
+  try{
+    const r=await fetch('/api/profile',{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(body)});
+    if(r.ok)showDashMsg('Profile updated successfully!','success');
+    else{const e=await r.json();showDashMsg(e.error||'Failed to save','error')}
+  }catch{showDashMsg('Connection error','error')}
+  finally{btn.disabled=false;btn.textContent='Save Changes'}
+}
+
+function logout(){localStorage.removeItem('token');localStorage.removeItem('user');location.href='/'}
+function init(){if(localStorage.getItem('token'))showDashSection()}
+init();
+</script>
+</body>
+</html>

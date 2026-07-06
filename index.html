@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile</title>
+<style>
+*,:after,:before{margin:0;padding:0;box-sizing:border-box}
+body{background:#07070e;color:#f1f1f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1rem;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.bg span{position:absolute;border-radius:50%;filter:blur(80px);opacity:.15}
+.bg .o1{width:400px;height:400px;background:#6366f1;top:-100px;left:-100px}
+.bg .o2{width:300px;height:300px;background:#a855f7;bottom:-80px;right:-80px}
+.bg .o3{width:200px;height:200px;background:#06b6d4;top:50%;left:50%;transform:translate(-50%,-50%)}
+.nav{position:fixed;top:1.5rem;left:50%;transform:translateX(-50%);z-index:100;background:rgba(255,255,255,.04);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.06);border-radius:1rem;padding:.5rem 1.25rem;display:flex;align-items:center;gap:1.5rem;font-size:.85rem;box-shadow:0 4px 30px rgba(0,0,0,.3)}
+.nav-brand{font-weight:800;background:linear-gradient(135deg,#818cf8,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-decoration:none;font-size:1rem;letter-spacing:-.02em}
+.nav-links{display:flex;align-items:center;gap:1rem}
+.nav-links a{color:#71718a;text-decoration:none;transition:all .2s;padding:.35rem .75rem;border-radius:.6rem}
+.nav-links a:hover{color:#f1f1f7;background:rgba(255,255,255,.05)}
+.nav-auth{display:flex;align-items:center;gap:.5rem}
+.card{max-width:520px;width:100%;background:rgba(255,255,255,.025);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.06);border-radius:2.5rem;padding:3.5rem 2.5rem 2.5rem;text-align:center;position:relative;box-shadow:0 8px 40px rgba(0,0,0,.25);animation:fadeIn .7s ease-out}
+.card::before{content:'';position:absolute;inset:-1px;border-radius:inherit;background:linear-gradient(135deg,rgba(99,102,241,.15),transparent 40%,transparent 60%,rgba(168,85,247,.1));z-index:-1;pointer-events:none}
+.avatar-wrap{position:relative;width:120px;height:120px;margin:0 auto 1.5rem}
+.avatar-ring{position:absolute;inset:-4px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#a855f7,#06b6d4);animation:spin 4s linear infinite;mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 2px));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 2px))}
+.avatar{width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,#1e1e3a,#2a1a3e);display:flex;align-items:center;justify-content:center;font-size:2.5rem;font-weight:700;color:#c4b5fd;border:3px solid rgba(255,255,255,.06);position:relative;z-index:1;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar-img{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.06);position:relative;z-index:1}
+.name-row{display:flex;align-items:center;justify-content:center;gap:.6rem;margin-bottom:.25rem}
+.name{font-size:2.25rem;font-weight:800;background:linear-gradient(135deg,#a5b4fc,#e0c3fc,#f0abfc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-.03em}
+.badge{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#2563eb);flex-shrink:0;animation:fadeIn .3s ease-out .3s both}
+.badge svg{width:14px;height:14px;fill:#fff}
+.headline{color:#a0a0b8;font-size:1.05rem;font-weight:500;margin-bottom:1.25rem}
+.location{display:inline-flex;align-items:center;gap:.4rem;color:#58587a;font-size:.85rem;padding:.35rem .85rem;background:rgba(255,255,255,.03);border-radius:2rem;border:1px solid rgba(255,255,255,.04);margin-bottom:1.75rem}
+.location svg{width:14px;height:14px;stroke:#58587a;fill:none;stroke-width:1.5}
+.bio{color:#b0b0c8;line-height:1.8;font-size:.92rem;margin-bottom:2rem;padding:0 .25rem}
+.skills{display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem;margin-bottom:2.25rem}
+.skill{background:linear-gradient(135deg,rgba(99,102,241,.1),rgba(168,85,247,.06));color:#a5b4fc;padding:.3rem .9rem;border-radius:999px;font-size:.82rem;border:1px solid rgba(99,102,241,.12);transition:all .25s;cursor:default}
+.skill:hover{background:linear-gradient(135deg,rgba(99,102,241,.18),rgba(168,85,247,.12));border-color:rgba(99,102,241,.25);transform:translateY(-1px)}
+.divider{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);margin-bottom:1.75rem}
+.links{display:flex;justify-content:center;gap:.6rem;flex-wrap:wrap}
+.link{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:1rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);color:#58587a;text-decoration:none;transition:all .3s cubic-bezier(.4,0,.2,1);position:relative}
+.link svg{width:20px;height:20px;transition:transform .3s}
+.link:hover{background:linear-gradient(135deg,rgba(99,102,241,.2),rgba(168,85,247,.12));border-color:rgba(99,102,241,.25);color:#c4b5fd;transform:translateY(-3px);box-shadow:0 8px 25px rgba(99,102,241,.15)}
+.link:hover svg{transform:scale(1.1)}
+.hidden{display:none!important}
+.btn{background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff;padding:.4rem 1rem;border-radius:.65rem;border:none;cursor:pointer;font-size:.82rem;font-weight:600;text-decoration:none;transition:all .25s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(99,102,241,.3)}
+.btn-outline{background:transparent;border:1px solid rgba(255,255,255,.08);color:#a0a0b8;padding:.4rem 1rem;border-radius:.65rem;cursor:pointer;font-size:.82rem;font-weight:500;text-decoration:none;transition:all .25s}
+.btn-outline:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.15);color:#f1f1f7}
+.footer{text-align:center;margin-top:2rem;font-size:.75rem;color:#48486a}
+@keyframes fadeIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:480px){
+  .card{padding:2.5rem 1.5rem 1.5rem;border-radius:2rem}
+  .nav{gap:.75rem;padding:.4rem 1rem;font-size:.8rem;top:1rem;width:calc(100% - 2rem)}
+  .name{font-size:1.75rem}
+}
+</style>
+</head>
+<body>
+
+<div class="bg"><span class="o1"></span><span class="o2"></span><span class="o3"></span></div>
+
+<nav class="nav">
+  <a href="/" class="nav-brand">✦ Profile</a>
+  <div class="nav-links">
+    <a href="/" class="hidden" id="dashLink">Dashboard</a>
+  </div>
+  <div class="nav-auth">
+    <a href="/dashboard" id="loginBtn" class="btn">Sign In</a>
+  </div>
+</nav>
+
+<div class="card" id="profileCard">
+  <div class="avatar-wrap">
+    <div class="avatar-ring"></div>
+    <div id="avatarWrap" class="avatar"><div id="avatarText">M</div></div>
+    <img id="avatarImg" class="avatar-img hidden" alt="" onerror="this.classList.add('hidden');document.getElementById('avatarText').parentElement.classList.remove('hidden')">
+  </div>
+
+  <div class="name-row">
+    <div class="name" id="pName"></div>
+    <div class="badge hidden" id="pBadge" title="Verified">
+      <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+    </div>
+  </div>
+
+  <div class="headline" id="pHeadline"></div>
+
+  <div class="location" id="pLocation">
+    <svg viewBox="0 0 24 24"><path d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+    <span id="pLocText"></span>
+  </div>
+
+  <div class="bio" id="pBio"></div>
+
+  <div class="skills" id="pSkills"></div>
+  <div class="divider" id="pDivider"></div>
+  <div class="links" id="pLinks"></div>
+
+  <div class="footer">Personal Profile</div>
+</div>
+
+<div class="card hidden" id="loadingCard" style="padding:4rem;text-align:center">
+  <div style="width:32px;height:32px;border:2px solid rgba(99,102,241,.15);border-top-color:#6366f1;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto"></div>
+</div>
+
+<script>
+async function loadProfile() {
+  try {
+    const r = await fetch('/api/profile');
+    if (r.ok) render(await r.json());
+    else throw Error();
+  } catch {
+    render({name:'Mohamed',headline:'Full Stack Developer',bio:'Building beautiful web experiences with modern technology.',location:'Cairo, Egypt',website:'',github:'',twitter:'',linkedin:'',verified:true,skills:['JavaScript','React','Node.js']});
+  }
+}
+
+function render(p) {
+  document.getElementById('loadingCard').classList.add('hidden');
+  document.getElementById('profileCard').classList.remove('hidden');
+
+  const at = document.getElementById('avatarText');
+  const wrap = document.getElementById('avatarWrap');
+  const ai = document.getElementById('avatarImg');
+  if (p.avatar) {
+    wrap.classList.add('hidden');
+    ai.classList.remove('hidden');
+    ai.src = p.avatar;
+  } else {
+    ai.classList.add('hidden');
+    wrap.classList.remove('hidden');
+    at.textContent = (p.name||'?').split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2) || '?';
+  }
+
+  document.getElementById('pName').textContent = p.name||'';
+  document.getElementById('pHeadline').textContent = p.headline||'';
+
+  const badge = document.getElementById('pBadge');
+  if (p.verified) badge.classList.remove('hidden'); else badge.classList.add('hidden');
+
+  const loc = document.getElementById('pLocation');
+  document.getElementById('pLocText').textContent = p.location||'';
+  loc.style.display = p.location ? 'inline-flex' : 'none';
+
+  const bio = document.getElementById('pBio');
+  bio.textContent = p.bio||'';
+  bio.style.display = p.bio ? '' : 'none';
+
+  const sk = document.getElementById('pSkills');
+  sk.innerHTML = '';
+  if (p.skills&&p.skills.length) p.skills.forEach(s=>{const t=document.createElement('span');t.className='skill';t.textContent=s;sk.appendChild(t)});
+  sk.style.display = p.skills&&p.skills.length ? '' : 'none';
+
+  const dv = document.getElementById('pDivider');
+  const lk = document.getElementById('pLinks');
+  lk.innerHTML = '';
+
+  const links = [];
+  if (p.website) links.push({t:'website',h:p.website});
+  if (p.github) links.push({t:'github',h:'https://github.com/'+p.github});
+  if (p.twitter) links.push({t:'twitter',h:'https://twitter.com/'+p.twitter});
+  if (p.linkedin) links.push({t:'linkedin',h:'https://linkedin.com/in/'+p.linkedin});
+
+  if (!links.length) { dv.style.display='none'; return }
+  dv.style.display='';
+
+  const icons={
+    website:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418"/></svg>',
+    github:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>',
+    twitter:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+    linkedin:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>'
+  };
+
+  links.forEach(l=>{
+    const a=document.createElement('a');
+    a.href=l.h;a.target='_blank';a.rel='noopener noreferrer';a.className='link';
+    a.innerHTML=icons[l.t];a.title=l.t.charAt(0).toUpperCase()+l.t.slice(1);
+    lk.appendChild(a);
+  });
+}
+
+function checkAuth() {
+  const t = localStorage.getItem('token');
+  const d = document.getElementById('dashLink');
+  const b = document.getElementById('loginBtn');
+  if (t) { d.style.display=''; b.textContent='Dashboard'; b.href='/dashboard'; }
+  else { d.style.display='none'; b.textContent='Sign In'; b.href='/dashboard'; }
+}
+
+checkAuth();
+loadProfile();
+</script>
+</body>
+</html>
